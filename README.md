@@ -1,195 +1,441 @@
 # Distributed Courier Tracking System
 
-## What this project demonstrates
+A Java-based distributed application that demonstrates courier tracking across multiple geographical nodes using TCP communication, Lamport Logical Clocks, Vector Clocks, Leader Election, Heartbeat Protocol, and Mutual Exclusion.
 
-This is a small Java/TCP distributed-systems demonstration. Pune (node 1, port 5001), Mumbai (node 2, port 5002), and Delhi (node 3, port 5003) run in separate terminals. A client sends courier requests to them.
+## Project Overview
 
-The new work keeps the original Lamport clock, courier workflow, event log, leader-election demo, and mutual-exclusion demo. It adds a three-entry vector clock, combined global-state view, and heartbeat availability check.
+The Distributed Courier Tracking System is a distributed-systems project designed to demonstrate how multiple independent nodes communicate, exchange messages, and maintain courier information across different locations.
 
-### Architecture
+The system consists of three distributed nodes representing Pune, Mumbai, and Delhi. Each node operates independently using TCP socket communication and maintains its own courier records, logical clocks, and event logs.
 
-`CourierClient -> TCP Message -> Node -> Courier map / clocks / events.txt`
+The project demonstrates important distributed computing concepts such as event ordering, clock synchronization concepts, vector clocks, global state collection, node availability detection, leader election, and mutual exclusion.
 
-Each Node has a server socket and creates a `ClientHandler` thread for every incoming connection. `MessageSender` opens a TCP connection to the requested node. Global state is the one request that has a reply: the client asks every live node for its local state and prints the three answers together.
+## Key Features
 
-## Build and run
+- **Multi-Node Communication:** Three independent nodes communicate through TCP socket connections.
+- **Courier Creation:** Create courier records with sender and receiver information.
+- **Courier Tracking:** Track courier information across different nodes.
+- **Lamport Logical Clock:** Maintains the logical ordering of distributed events.
+- **Vector Clock:** Tracks causal relationships between events across multiple nodes.
+- **Global State Collection:** Collects and displays the local state of all three nodes.
+- **Heartbeat Protocol:** Checks whether distributed nodes are available or unavailable.
+- **Leader Election:** Demonstrates simplified Bully-style leader selection.
+- **Mutual Exclusion:** Demonstrates controlled access to a shared critical section.
+- **Event Logging:** Maintains an append-only event log for tracking distributed operations.
 
-From the project folder:
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Java | Core application development |
+| TCP Sockets | Communication between distributed nodes |
+| Multithreading | Handling multiple client connections |
+| Lamport Logical Clock | Ordering distributed events |
+| Vector Clock | Tracking causal relationships |
+| File Handling | Maintaining event logs |
+| Object Serialization | Exchanging messages between nodes |
+
+## System Architecture
+
+The system follows a distributed client-server architecture in which three independent nodes communicate through TCP connections.
+
+### Node Configuration
+
+| Node | Location | Port |
+|---|---|---|
+| Node 1 | Pune | 5001 |
+| Node 2 | Mumbai | 5002 |
+| Node 3 | Delhi | 5003 |
+
+### Architecture Diagram
+
+```text
+                 Courier Client
+                       |
+                 TCP Communication
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+     +---------+  +---------+  +---------+
+     | Node 1  |  | Node 2  |  | Node 3  |
+     |  Pune   |  | Mumbai  |  |  Delhi  |
+     | Port    |  | Port    |  | Port    |
+     |  5001   |  |  5002   |  |  5003   |
+     +---------+  +---------+  +---------+
+          |            |            |
+          v            v            v
+     Courier Data  Courier Data  Courier Data
+     Lamport Clock Vector Clock  Event Logs
+```
+
+### Working Architecture
+
+1. The user interacts with the Courier Client to perform courier operations.
+2. The client sends requests to the selected node using TCP communication.
+3. Each node processes incoming requests using a separate ClientHandler thread.
+4. MessageSender establishes TCP connections to communicate with other nodes.
+5. Nodes maintain courier records and update their logical clocks.
+6. Distributed events are recorded in the event log.
+7. The client can collect local states and display information from all available nodes.
+
+## Distributed System Concepts Implemented
+
+### 1. Lamport Logical Clock
+
+Lamport Logical Clocks are used to maintain the logical ordering of events in a distributed system.
+
+- Each node maintains its own logical clock.
+- The clock is incremented whenever a local event occurs.
+- When a message is received, the clock is updated using the received timestamp.
+- Logical timestamps help establish the ordering of distributed events.
+
+### 2. Vector Clock
+
+Vector Clocks are used to track causal relationships between events across distributed nodes.
+
+- Each node maintains a three-entry vector clock.
+- The vector clock is updated during local events.
+- When a message is received, the node merges the received vector with its own vector.
+- It helps identify whether events are causally related or concurrent.
+
+### 3. Global State Collection
+
+The system collects the current local state of all three nodes.
+
+The client requests information from each live node and displays:
+
+- Node information
+- Available courier records
+- Lamport logical clock values
+- Vector clock values
+
+Note: This is a simplified global-state collection mechanism, not a Chandy-Lamport distributed snapshot algorithm.
+
+### 4. Leader Election
+
+The project demonstrates a simplified Bully-style leader election approach.
+
+- Nodes are checked for availability.
+- The highest reachable node ID is selected as the leader.
+- If the highest-ID node becomes unavailable, another reachable node can become the leader.
+
+### 5. Heartbeat Protocol
+
+The heartbeat mechanism checks the availability of distributed nodes.
+
+- The client sends heartbeat requests to configured nodes.
+- Available nodes respond with an ALIVE status.
+- Nodes that cannot be reached are reported as UNAVAILABLE.
+
+### 6. Mutual Exclusion
+
+The project demonstrates mutual exclusion using Java synchronization.
+
+- Only one thread can enter the critical section at a time.
+- Other threads wait until the current thread releases the lock.
+- This prevents simultaneous access to the shared critical section.
+
+Note: This is a local Java synchronization demonstration, not a network-based distributed mutual exclusion algorithm.
+
+## Project Workflow
+
+The following example demonstrates courier C101 moving across the three nodes.
+
+1. **Courier Creation:** Create courier C101 at Node 1 (Pune).
+2. **Courier Reception:** Send the courier request to Node 2 (Mumbai).
+3. **Next Node:** Send the courier request to Node 3 (Delhi).
+4. **Courier Tracking:** Retrieve courier details from Node 3.
+5. **Global State:** Collect and display information from all three nodes.
+6. **Node Availability:** Check whether all nodes are active.
+7. **Leader Election:** Identify the highest reachable node as the leader.
+8. **Mutual Exclusion:** Demonstrate controlled access to the critical section.
+
+## Project Structure
+
+```text
+DistributedCourierSystem/
+│
+├── src/
+│   └── courier/
+│       ├── Main.java
+│       ├── Node.java
+│       ├── NodeConfig.java
+│       ├── ClientHandler.java
+│       ├── Courier.java
+│       ├── CourierClient.java
+│       ├── Message.java
+│       ├── MessageSender.java
+│       ├── MessageType.java
+│       ├── LamportClock.java
+│       ├── VectorClock.java
+│       ├── CourierEvent.java
+│       ├── EventLogger.java
+│       ├── BeaconProtocol.java
+│       ├── LeaderElection.java
+│       ├── MutualExclusion.java
+│       │
+│       ├── clock/
+│       ├── beacon/
+│       ├── election/
+│       ├── mutex/
+│       └── unit4/
+│
+├── data/
+│   └── events.txt
+│
+├── docs/
+│   ├── TESTING.md
+│   ├── SYLLABUS_MAPPING.md
+│   ├── VIVA.md
+│   ├── diagrams/
+│   ├── unit3/
+│   └── unit4/
+│
+├── run_compile.bat
+├── run_pune.bat
+├── run_mumbai.bat
+├── run_delhi.bat
+├── run_client.bat
+│
+├── out/
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+- Java Development Kit (JDK)
+- Visual Studio Code or any Java-supported IDE
+- Windows Command Prompt or PowerShell
+- Basic understanding of Java and networking concepts
+
+### Step 1: Clone the Repository
+
+```bash
+git clone <your-repository-url>
+```
+
+### Step 2: Navigate to the Project Folder
+
+```bash
+cd DistributedCourierSystem
+```
+
+### Step 3: Compile the Project
+
+To compile the main courier application:
 
 ```powershell
 javac -d out src\courier\*.java
 ```
 
-The command above keeps the original courier application build command. To compile the original application **and every independent teaching demo**, run `run_compile.bat`.
-
-Open three terminals and run this in each:
+To compile the original application along with all independent demonstration programs:
 
 ```powershell
+run_compile.bat
+```
+
+## How to Run the Project
+
+### Step 1: Start the Three Distributed Nodes
+
+Open three separate terminal windows.
+
+**Terminal 1 – Pune Node**
+
+```bash
 java -cp out courier.Main
 ```
 
-Enter `1` in the first terminal (Pune), `2` in the second (Mumbai), and `3` in the third (Delhi).
+Enter:
 
-Open a fourth terminal for each client operation:
+```text
+1
+```
 
-```powershell
+**Terminal 2 – Mumbai Node**
+
+```bash
+java -cp out courier.Main
+```
+
+Enter:
+
+```text
+2
+```
+
+**Terminal 3 – Delhi Node**
+
+```bash
+java -cp out courier.Main
+```
+
+Enter:
+
+```text
+3
+```
+
+### Step 2: Start the Courier Client
+
+Open a fourth terminal:
+
+```bash
 java -cp out courier.CourierClient
 ```
 
-For the standalone mutual-exclusion demo:
+The client provides options to perform courier operations.
 
-```powershell
-java -cp out courier.MutualExclusion
+### Step 3: Perform Courier Operations
+
+The application supports the following operations:
+
+| Option | Operation |
+|---|---|
+| 1 | Create a courier |
+| 2 | Receive a courier at another node |
+| 3 | Track courier details |
+| 4 | View global state |
+| 5 | Check node availability |
+| 6 | Perform leader election |
+
+Follow the application prompts to enter courier IDs, sender details, receiver details, and destination node information.
+
+## Standalone Demonstrations
+
+The project also includes independent programs to demonstrate additional distributed-systems concepts.
+
+After running `run_compile.bat`, execute the following commands:
+
+**Clock Synchronization**
+
+```bash
+java -cp out courier.clock.ClockSynchronizationDemo
 ```
 
-## Standalone demonstrations
+**Lamport Logical Clock**
 
-After running `run_compile.bat`, use these commands. They do not alter the courier workflow.
-
-```powershell
-java -cp out courier.clock.ClockSynchronizationDemo
+```bash
 java -cp out courier.clock.LamportDemo
+```
+
+**Vector Clock**
+
+```bash
 java -cp out courier.clock.VectorClockDemo
+```
+
+**Mutual Exclusion**
+
+```bash
 java -cp out courier.mutex.MutualExclusionDemo
+```
+
+**Distributed Object-Based System**
+
+```bash
 java -cp out courier.unit4.DistributedObjectDemo
+```
+
+**Distributed File System**
+
+```bash
 java -cp out courier.unit4.DistributedFileSystemDemo
 ```
 
-Start one or more project nodes before these two TCP-based demos:
+### Heartbeat and Leader Election Demonstrations
 
-```powershell
+Start one or more project nodes before running these TCP-based demonstrations.
+
+**Heartbeat Demonstration**
+
+```bash
 java -cp out courier.beacon.BeaconDemo
+```
+
+**Bully Election Demonstration**
+
+```bash
 java -cp out courier.election.BullyElectionDemo
 ```
 
-`ClockSynchronizationDemo` is a Berkeley-style average-time simulation. It deliberately does not change the computer's operating-system clock. `LamportDemo` shows local/send/receive logical ordering. `VectorClockDemo` shows `[1,0,0]`, `[1,1,0]`, and `[1,1,1]`, plus happened-before and concurrency.
+## Expected Demonstration
 
-## Complete C101 demonstration
+The following example describes a typical C101 courier demonstration.
 
-1. In CourierClient choose `1`, enter `C101`, a sender name, a receiver name, and node `1`. Pune prints `COURIER_CREATED`, a Lamport time, and vector time.
-2. Start CourierClient again. Choose `2`, enter `C101`, the same sender/receiver, and node `2`. Mumbai prints `COURIER_RECEIVED` with its clocks.
-3. Repeat choice `2`, destination node `3`. Delhi prints the receipt event.
-4. Choose `3`, enter `C101`, query node `3`. Delhi prints the courier details.
-5. Choose `4`. The client prints all three nodes, their couriers, Lamport clocks, and vector clocks.
-6. Choose `5`. With all terminals open, all nodes report `ALIVE`. Stop Delhi with Ctrl+C and repeat: node 3 reports `UNAVAILABLE`.
-7. Choose `6`. With all nodes alive the result is Node 3. Stop Delhi and run it again: Node 2 becomes leader.
-8. Run `MutualExclusion` in another terminal. Node 2 waits while Node 1 holds the critical section, then enters only after Node 1 releases it.
-
-Typical vector values are not fixed because they depend on earlier messages. A creation at Pune gives Pune a positive first entry; a subsequent receipt at Mumbai merges Pune's vector and increments Mumbai's own entry, for example `[2, 2, 0]`. A later Delhi receipt similarly has a positive third entry.
-
-## Classes
-
-| Class | Purpose |
-|---|---|
-| `Main`, `NodeConfig` | starts a selected node; fixes node IDs, locations and ports |
-| `Node`, `ClientHandler` | TCP server and incoming-message processing |
-| `Message`, `MessageType`, `MessageSender` | serializable protocol and TCP sending |
-| `Courier`, `CourierClient` | courier data and interactive requests |
-| `LamportClock`, `VectorClock` | scalar and vector logical clocks |
-| `CourierEvent`, `EventLogger` | append-only event records in `data/events.txt` |
-| `BeaconProtocol` | sends a small heartbeat to each configured node |
-| `LeaderElection` | simplified reachability-based Bully-style election |
-| `MutualExclusion` | one-process/thread critical-section demonstration |
-
-## Unit III syllabus mapping
-
-| Concept | Status | How demonstrated |
+| Step | Action | Expected Result |
 |---|---|---|
-| Clock synchronization | Explained | Logical rather than physical-clock synchronization |
-| Logical clock | Implemented | `LamportClock` updates on receive and local events |
-| Lamport algorithm | Implemented | Lamport timestamps in terminal and event log |
-| Global state | Implemented (simple) | client collects current local states; not Chandy-Lamport snapshot |
-| Vector algorithm | Implemented | `VectorClock` merges received vectors and increments local position |
-| Election algorithm | Implemented (simplified) | highest reachable node ID is leader |
-| Mutual exclusion | Implemented (local demo) | synchronized lock permits one thread at a time |
-| Beacon protocol | Implemented | TCP heartbeat connection checks node availability |
-| Lodha & Kshemkalyani | Theory | viva notes below |
-| Knapp deadlock classification | Theory | viva notes below |
+| 1 | Create C101 at Pune | Courier created with logical timestamps |
+| 2 | Receive C101 at Mumbai | Receipt event recorded |
+| 3 | Receive C101 at Delhi | Receipt event recorded |
+| 4 | Track C101 | Courier details displayed |
+| 5 | View global state | Information from all three nodes displayed |
+| 6 | Check availability | Nodes report ALIVE or UNAVAILABLE |
+| 7 | Leader election | Highest reachable node selected |
+| 8 | Mutual exclusion | Threads access the critical section one at a time |
 
-### Important honesty notes
+## Important Implementation Details
 
-This project does **not** synchronize physical clocks. The global-state screen is not a consistent Chandy-Lamport snapshot because nodes may change while the client is collecting responses. The election is a simplified Bully-style availability check, not the full exchange of `OK` and `COORDINATOR` messages. The mutex is a Java monitor demonstration inside one JVM, not Ricart-Agrawala or a network distributed mutex.
+- The Berkeley-style clock synchronization demonstration simulates average-time calculation without changing the computer's operating-system clock.
+- LamportDemo demonstrates local events, message sending, and message receiving.
+- VectorClockDemo demonstrates causal ordering and concurrent events.
+- The global-state collection is not an atomic distributed snapshot.
+- Leader election uses a simplified reachability-based approach.
+- Mutual exclusion uses a synchronized Java lock within one JVM.
 
-## Unit III self-study notes
+## Advantages
 
-### Lodha and Kshemkalyani fair mutual exclusion
+- Demonstrates practical distributed-systems concepts.
+- Uses TCP socket communication between independent nodes.
+- Provides a simple and understandable courier tracking workflow.
+- Implements Lamport and Vector Logical Clocks.
+- Demonstrates node availability and leader selection.
+- Maintains an event log for distributed operations.
+- Uses Java without requiring external libraries.
 
-It is a distributed mutual-exclusion approach designed to give requesting processes fair service. Processes exchange request information and a process enters only when its request has suitable priority and it has the required permissions. It aims to avoid starvation: a continuously requesting low-ID process should not be bypassed forever. It is useful when several distributed processes need safe access to one shared resource. Important ideas are ordering requests, permission/deferred replies, fairness, and no central lock manager.
+## Limitations
 
-Viva: **Why fair?** It prevents a request from waiting forever while others repeatedly enter. **Is the project implementation this algorithm?** No; this project only demonstrates a local Java critical-section lock.
+- Courier information is maintained in memory and is not permanently stored in a database.
+- Courier transfer is implemented as a request to the destination node rather than a physical node-to-node handoff.
+- Global-state collection is not atomic.
+- Failure detection is based on TCP connection availability.
+- Leader election is a simplified implementation rather than the complete Bully algorithm.
+- Mutual exclusion is demonstrated within a single JVM.
 
-### Knapp's deadlock-detection classification
+## Future Enhancements
 
-Knapp classifies distributed deadlock detection by how much information is collected and where decisions are made. Common categories are centralized (one site collects dependency information), hierarchical (local controllers report upward), and fully distributed (sites cooperate without one controller). A detector searches a wait-for graph for a cycle. The classification helps compare communication cost, speed, scalability, and false/obsolete information.
+- Integrate a database for persistent courier storage.
+- Implement actual node-to-node courier transfer acknowledgements.
+- Add communication timeouts and automatic retry mechanisms.
+- Implement authentication and secure communication.
+- Develop a true Chandy-Lamport distributed snapshot mechanism.
+- Implement a complete distributed leader election protocol.
+- Add a web-based dashboard for real-time courier tracking.
+- Improve failure detection and fault tolerance.
 
-Viva: **What does a cycle in a wait-for graph mean?** It indicates deadlock. **Why is distributed detection harder?** Each site sees only part of the system and messages can be delayed.
+## Learning Outcomes
 
-## Unit IV study sheet
+Through this project, we gained practical understanding of:
 
-| Topic | Simple meaning, example, strengths and limitations |
-|---|---|
-| Distributed object-based systems | Objects on different machines call methods as if remote; Java RMI is an example. It improves modularity, but remote calls can fail or be slow. |
-| Distributed web-based systems | Web clients and services cooperate through HTTP/APIs; an online shopping site is an example. They scale well but need load balancing and security. |
-| Distributed file systems | Files are stored across machines but presented as one file system; HDFS is an example. They provide sharing and fault tolerance, with network delay and consistency trade-offs. |
-| Serverless architecture | Cloud provider runs short functions on demand; AWS Lambda is an example. It reduces server management and scales automatically, but has cold starts and vendor dependence. |
-| Megaport | A software-defined private connectivity provider between clouds and data centres. It gives flexible, private cloud links; it depends on provider locations and pricing. |
-| Cloudflare | Global edge network for CDN, DNS, security and serverless functions. It reduces latency and DDoS risk; configuration errors can affect many users. |
-| AWS | Large cloud platform offering compute, storage, databases and networking. Pay-as-you-go and broad services are advantages; cost control and lock-in are concerns. |
-| Apache Hadoop | Big-data system using HDFS storage and MapReduce processing. It handles very large batch jobs; it is not ideal for low-latency interactive work. |
-| Kubernetes | Platform that schedules and manages containers; a deployment runs desired replicas. It improves portability and recovery but has a learning and operations cost. |
-| Blockchain / DLT | Replicated append-only ledger agreed by a network; Bitcoin is an example. It improves auditability and removes one central owner, but can be slow and energy/cost intensive. |
-| Modern database trade-offs | Systems choose among consistency, availability, latency, cost and partition tolerance. A bank may favour strong consistency; a social feed may favour availability and low latency. |
+- Distributed client-server architecture.
+- TCP socket programming in Java.
+- Multithreading and concurrent processing.
+- Logical clock synchronization concepts.
+- Lamport and Vector Clock algorithms.
+- Global state collection.
+- Leader election mechanisms.
+- Heartbeat protocols.
+- Mutual exclusion.
+- Distributed object-based and file-system concepts.
 
-Quick Unit IV viva questions: **What is HDFS?** A distributed file system used by Hadoop. **What does Kubernetes manage?** Containerized applications and their desired state. **What is serverless?** Running code on demand without managing servers. **Why use a CDN?** To serve content from a nearby edge location. **What is a database trade-off?** Improving consistency or durability can increase latency or cost.
+## Conclusion
 
-## 20 short viva questions and answers
+The Distributed Courier Tracking System demonstrates how multiple independent nodes can communicate and coordinate to perform courier-related operations in a distributed environment.
 
-1. **What is a distributed system?** Independent computers that communicate to appear as one system.
-2. **Why use TCP here?** It provides reliable ordered delivery for the demo messages.
-3. **What is a Lamport clock?** A single logical counter that orders causally related events.
-4. **What rule is used on receipt in Lamport clocks?** Set local time to `max(local, received) + 1`.
-5. **What cannot Lamport timestamps tell?** Whether two events were concurrent.
-6. **What is a vector clock?** One logical-counter entry per node.
-7. **How is a vector received?** Take component-wise maximum, then increment the receiver's own entry.
-8. **What does `[2,1,0]` mean?** The node knows two events from node 1 and one from node 2.
-9. **Why keep both clocks?** Lamport is simple ordering; vectors give more causal information.
-10. **What is global state here?** The collected current state of all three nodes.
-11. **Is it a Chandy-Lamport snapshot?** No, it is a simple academic state collection.
-12. **What is a heartbeat?** A small periodic/alive message used to detect reachability.
-13. **What does UNAVAILABLE mean here?** The TCP connection to that configured port failed.
-14. **What is Bully election?** A higher active node ID wins leadership.
-15. **Who leads when all nodes are up?** Node 3.
-16. **Where are courier events saved?** `data/events.txt`.
-17. **What does mutual exclusion protect?** A critical section or shared resource.
-18. **What does the project's mutex demonstrate?** Only one Java thread enters the guarded section at once.
-19. **What happens if Delhi is stopped?** Beacon shows it unavailable and the simplified election can choose Mumbai.
-20. **What is the main limitation?** It is a teaching demo without persistence, retries, authentication, or production failure recovery.
+By implementing logical clocks, vector clocks, heartbeat protocols, leader election, global-state collection, and mutual exclusion, the project provides practical exposure to important distributed-systems concepts using Java and TCP socket communication.
 
-## Advantages, limitations, and future work
+---
 
-Advantages: small, no external libraries, clear terminal output, real TCP communication, and direct mapping to Unit III. Limitations: courier data is memory-only, client transfer is a request to the destination rather than a physical node-to-node handoff, state collection is not atomic, and failure detection is connection-based. Future work could add persistent storage, actual node-to-node transfer acknowledgements, timeouts/retries, authentication, and a true distributed snapshot/election protocol.
-
-## Final structure
-
-```text
-DistributedCourierSystem/
-  src/courier/
-    BeaconProtocol.java       VectorClock.java
-    ClientHandler.java        Courier.java       CourierClient.java
-    CourierEvent.java         EventLogger.java   LamportClock.java
-    LeaderElection.java       Main.java          Message.java
-    MessageSender.java        MessageType.java   MutualExclusion.java
-    Node.java                 NodeConfig.java
-    clock/                    beacon/            election/
-    mutex/                    unit4/
-  data/events.txt
-  docs/
-    TESTING.md                SYLLABUS_MAPPING.md VIVA.md
-    diagrams/                 unit3/             unit4/
-  run_compile.bat             run_pune.bat       run_mumbai.bat
-  run_delhi.bat               run_client.bat
-  out/
-  README.md
-```
-
-The `docs` folder contains separate Unit III and Unit IV study notes, Mermaid presentation diagrams, a complete test plan, honest syllabus mapping, and 45 short viva questions.
